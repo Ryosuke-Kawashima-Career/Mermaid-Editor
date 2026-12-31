@@ -1,0 +1,6 @@
+{
+  "name": "Mermaid Ink",
+  "description": "Lightweight Mermaid diagram writer playground with instant grammar checking, line-level diagnostics, and live SVG preview.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

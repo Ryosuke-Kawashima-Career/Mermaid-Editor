@@ -1,11 +1,41 @@
-<div align="center">
+# Mermaid Ink
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A lightweight Mermaid diagram writer playground with live syntax highlighting, real-time grammar validation, interactive SVG preview, and a resizable side-by-side Grammar Guide.
 
-  <h1>Built with AI Studio</h2>
+## How to Run the Code
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+### Prerequisites
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- [Node.js](https://nodejs.org/) 18 or later
+- npm
 
-</div>
+### 1. Install Dependencies
+
+```bash
+npm install
+```
+
+### 2. Start the Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Additional Scripts
+
+```bash
+# Type-check with TypeScript
+npm run lint
+
+# Create a production build
+npm run build
+
+# Preview the production build locally
+npm run preview
+```
+
+## Screenshot of the UI
+
+![Mermaid Ink UI](./docs/ui-screenshot.svg)
