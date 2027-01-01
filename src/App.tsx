@@ -4,7 +4,7 @@ import { CodeEditor, type CodeEditorHandle } from './components/CodeEditor';
 import { DiagramPreview } from './components/DiagramPreview';
 import { GrammarDrawer } from './components/GrammarDrawer';
 import { TemplatesModal } from './components/TemplatesModal';
-import { DEFAULT_CODE, DIAGRAM_TEMPLATES, type DiagramTemplate } from './data/templates';
+import { DEFAULT_CODE, type DiagramTemplate } from './data/templates';
 import {
   validateAndRenderMermaid,
   type MermaidThemeOption,
@@ -20,6 +20,9 @@ const STORAGE_GUIDE_WIDTH_KEY = 'mermaid-ink:guide-width';
 const DEFAULT_GUIDE_WIDTH = 340;
 const MIN_GUIDE_WIDTH = 240;
 const MAX_GUIDE_WIDTH = 560;
+const SMALL_DRAFT_DEBOUNCE_MS = 80;
+const LARGE_DRAFT_DEBOUNCE_MS = 160;
+const LARGE_DRAFT_LENGTH = 4096;
 
 const INITIAL_VALIDATION: ValidationResult = {
   status: 'empty',
@@ -105,6 +108,9 @@ export default function App() {
     const seq = validationSeqRef.current + 1;
     validationSeqRef.current = seq;
     setIsValidating(true);
+    const debounceMs = code.length >= LARGE_DRAFT_LENGTH
+      ? LARGE_DRAFT_DEBOUNCE_MS
+      : SMALL_DRAFT_DEBOUNCE_MS;
 
     const timer = window.setTimeout(async () => {
       const result = await validateAndRenderMermaid(code, diagramTheme, isDarkMode);
@@ -118,7 +124,7 @@ export default function App() {
       } else if (result.status === 'empty') {
         setLastValidSvg(null);
       }
-    }, 160);
+    }, debounceMs);
 
     return () => window.clearTimeout(timer);
   }, [code, diagramTheme, isDarkMode]);
@@ -200,14 +206,6 @@ export default function App() {
     setMobilePane('editor');
   };
 
-  const handleLoadErrorSample = () => {
-    const sample = DIAGRAM_TEMPLATES.find((t) => t.id === 'error-demo');
-    if (sample) {
-      setCode(sample.code);
-      setMobilePane('editor');
-    }
-  };
-
   const handleJumpToErrorLine = (line: number) => {
     setMobilePane('editor');
     requestAnimationFrame(() => {
@@ -267,13 +265,6 @@ export default function App() {
             }`}
           >
             Grammar Guide
-          </button>
-          <button
-            type="button"
-            onClick={handleLoadErrorSample}
-            className="hidden transition-colors hover:text-slate-950 hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:inline-block dark:hover:text-white whitespace-nowrap shrink-0"
-          >
-            Test Error
           </button>
           <button
             type="button"

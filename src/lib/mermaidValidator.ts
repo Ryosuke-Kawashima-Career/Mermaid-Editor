@@ -370,7 +370,8 @@ function cleanupStrayMermaidErrors() {
 export async function validateAndRenderMermaid(
   code: string,
   themeOption: MermaidThemeOption,
-  isDarkMode: boolean
+  isDarkMode: boolean,
+  onTiming?: (phase: 'parse' | 'render', milliseconds: number) => void
 ): Promise<ValidationResult> {
   const trimmed = code.trim();
   if (!trimmed) {
@@ -399,8 +400,11 @@ export async function validateAndRenderMermaid(
 
   const preliminaryType = detectDiagramTypeSafe(trimmed);
 
+  let phase: 'parse' | 'render' = 'parse';
+  let started = onTiming ? performance.now() : 0;
   try {
     const parseResult = await mermaid.parse(trimmed, { suppressErrors: false });
+    onTiming?.('parse', performance.now() - started);
     const parsedType =
       (typeof parseResult === 'object' && parseResult && 'diagramType' in parseResult
         ? String(parseResult.diagramType)
@@ -408,7 +412,10 @@ export async function validateAndRenderMermaid(
 
     renderSequence += 1;
     const renderId = `mermaid-ink-${renderSequence}`;
+    phase = 'render';
+    started = onTiming ? performance.now() : 0;
     const { svg } = await mermaid.render(renderId, trimmed);
+    onTiming?.('render', performance.now() - started);
     cleanupStrayMermaidErrors();
 
     return {
@@ -420,6 +427,7 @@ export async function validateAndRenderMermaid(
       tips: collectGrammarTips(code, parsedType),
     };
   } catch (err) {
+    onTiming?.(phase, performance.now() - started);
     cleanupStrayMermaidErrors();
     const errorDetail = parseMermaidError(err, code, preliminaryType);
     return {

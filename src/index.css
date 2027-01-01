@@ -31,6 +31,10 @@
   display: block;
 }
 
+.mermaid-source-text {
+  font-variant-ligatures: none;
+}
+
 /* Subtle editor scrollbars */
 .editor-scroll::-webkit-scrollbar {
   width: 8px;

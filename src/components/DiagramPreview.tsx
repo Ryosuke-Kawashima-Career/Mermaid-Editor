@@ -44,6 +44,13 @@ export function DiagramPreview({
 }: DiagramPreviewProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
+  const fitDimensionsRef = useRef<{
+    svg: SVGSVGElement;
+    viewportWidth: number;
+    viewportHeight: number;
+    width: number;
+    height: number;
+  } | null>(null);
 
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
@@ -72,20 +79,47 @@ export function DiagramPreview({
     }
 
     const viewportRect = viewport.getBoundingClientRect();
-    const svgRect = svgEl.getBoundingClientRect();
-    if (svgRect.width === 0 || svgRect.height === 0) return;
-
-    const naturalWidth = svgRect.width / zoom;
-    const naturalHeight = svgRect.height / zoom;
+    let dimensions = fitDimensionsRef.current;
+    if (
+      dimensions?.svg !== svgEl ||
+      dimensions.viewportWidth !== viewportRect.width ||
+      dimensions.viewportHeight !== viewportRect.height
+    ) {
+      const svgRect = svgEl.getBoundingClientRect();
+      if (svgRect.width === 0 || svgRect.height === 0) return;
+      dimensions = {
+        svg: svgEl,
+        viewportWidth: viewportRect.width,
+        viewportHeight: viewportRect.height,
+        width: svgRect.width / zoom,
+        height: svgRect.height / zoom,
+      };
+      fitDimensionsRef.current = dimensions;
+    }
     const padding = 64;
 
-    const scaleX = (viewportRect.width - padding) / naturalWidth;
-    const scaleY = (viewportRect.height - padding) / naturalHeight;
+    const scaleX = (viewportRect.width - padding) / dimensions.width;
+    const scaleY = (viewportRect.height - padding) / dimensions.height;
     const nextZoom = Math.max(MIN_ZOOM, Math.min(1.5, Math.min(scaleX, scaleY)));
 
     setZoom(Number(nextZoom.toFixed(2)));
     setPan({ x: 0, y: 0 });
   }, [handleResetView, zoom]);
+
+  useEffect(() => {
+    const svg = svgContainerRef.current?.querySelector('svg');
+    if (!svg) return;
+
+    // SVG sizing can change without new markup, for example when a font loads.
+    const observer = new ResizeObserver(() => {
+      if (fitDimensionsRef.current?.svg === svg) fitDimensionsRef.current = null;
+    });
+    observer.observe(svg);
+    return () => {
+      observer.disconnect();
+      fitDimensionsRef.current = null;
+    };
+  }, [activeSvg]);
 
   // Reset pan/zoom when diagram becomes empty
   useEffect(() => {

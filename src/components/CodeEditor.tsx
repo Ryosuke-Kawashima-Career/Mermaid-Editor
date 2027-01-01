@@ -391,7 +391,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               className="pointer-events-none absolute inset-0 overflow-hidden"
             >
               <div
-                className="min-w-full w-max pt-4 pb-12 font-mono text-[13.5px] leading-[22px]"
+                className="mermaid-source-text min-w-full w-max pt-4 pb-12 font-mono text-[13.5px] leading-[22px]"
                 style={{ tabSize: 2 }}
               >
                 {lines.map((lineText, idx) => {
@@ -442,7 +442,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
               autoCorrect="off"
               placeholder="Write Mermaid syntax here (e.g. flowchart TD)..."
               aria-label="Mermaid diagram code"
-              className={`editor-scroll relative z-10 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 py-4 font-mono text-[13.5px] leading-[22px] placeholder:text-slate-400 focus:outline-none dark:placeholder:text-slate-500 ${
+              className={`mermaid-source-text editor-scroll relative z-10 h-full w-full resize-none overflow-auto whitespace-pre bg-transparent px-4 py-4 font-mono text-[13.5px] leading-[22px] placeholder:text-slate-400 focus:outline-none dark:placeholder:text-slate-500 ${
                 syntaxHighlight
                   ? 'text-transparent caret-slate-900 selection:bg-blue-500/20 dark:caret-slate-100 dark:selection:bg-blue-400/30'
                   : 'text-slate-900 dark:text-slate-100'
